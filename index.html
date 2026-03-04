@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台灣文案格式生成器</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: #f5f5f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #2c2c2c;
+      margin-bottom: 32px;
+      letter-spacing: 0.05em;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .box-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #555;
+      letter-spacing: 0.03em;
+    }
+
+    textarea {
+      width: 100%;
+      height: 220px;
+      padding: 16px;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #2c2c2c;
+      background: #ffffff;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      border-color: #e05a5a;
+    }
+
+    #output {
+      background: #fafaf7;
+      color: #333;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: #e05a5a;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background: #c94444;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <h1>台灣文案格式生成器</h1>
+
+  <div class="container">
+    <div class="box-wrapper">
+      <label for="input">原文展示</label>
+      <textarea id="input" placeholder="請在此貼上原始文案…"></textarea>
+    </div>
+
+    <div class="box-wrapper">
+      <label for="output">台灣格式</label>
+      <textarea id="output" readonly placeholder="點擊「一鍵修改」後，格式化結果將顯示於此…"></textarea>
+    </div>
+
+    <button onclick="convert()">一鍵修改</button>
+  </div>
+
+  <script>
+    function convert() {
+      const input = document.getElementById('input').value;
+
+      // 将输入按行分割，逐行处理每一行
+      const lines = input.split('\n');
+      let result = '';
+
+      for (const line of lines) {
+        // 规则4：删除每行开头的所有空格（半角/全角）
+        const trimmed = line.replace(/^[\s\u3000]+/, '');
+
+        // 逐字符处理标点
+        let i = 0;
+        while (i < trimmed.length) {
+          const ch = trimmed[i];
+
+          if (ch === '，') {
+            // 规则1：逗号 → 删除，换一行
+            result += '\n';
+          } else if (ch === '。') {
+            // 规则2：句号 → 删除，换两行
+            result += '\n\n';
+          } else if (ch === '！' || ch === '？') {
+            // 规则3：叹号/问号 → 保留符号，换一行
+            result += ch + '\n';
+          } else {
+            result += ch;
+          }
+
+          i++;
+        }
+
+        // 原始换行也输出（后续会统一清理多余空行）
+        result += '\n';
+      }
+
+      // 规则5：将连续3个或以上换行（即多个空行）压缩为最多2个换行（1个空行）
+      result = result.replace(/\n{3,}/g, '\n\n');
+
+      // 去除首尾多余空行
+      result = result.replace(/^\n+/, '').replace(/\n+$/, '');
+
+      document.getElementById('output').value = result;
+    }
+  </script>
+</body>
+</html>
